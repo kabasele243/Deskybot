@@ -1,0 +1,25 @@
+{
+  "id": "echo-assistant",
+  "name": "Echo Assistant",
+  "description": "A simple single-agent mode for testing",
+  "uiTemplate": "chat",
+  "graph": {
+    "nodes": [
+      { "id": "input_1", "type": "input", "data": { "label": "User Message" } },
+      {
+        "id": "agent_echo",
+        "type": "agent",
+        "data": {
+          "systemPrompt": "You are a friendly and concise assistant. Respond helpfully to the user's message in 2-3 sentences.",
+          "model": "openai/gpt-4o-mini"
+        }
+      },
+      { "id": "output_1", "type": "output", "data": { "format": "markdown" } }
+    ],
+    "edges": [
+      { "id": "e1", "source": "input_1", "target": "agent_echo" },
+      { "id": "e2", "source": "agent_echo", "target": "output_1" }
+    ]
+  },
+  "version": "1.0.0"
+}
