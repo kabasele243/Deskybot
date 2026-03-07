@@ -1,10 +1,11 @@
 import { Router } from 'express'
 import type { ModeRegistry } from '../registry/mode-registry'
+import type { ToolRegistry } from '../registry/tool-registry'
 import { GraphCompiler } from '../compiler/graph-compiler'
 
-export function executeRouter(registry: ModeRegistry) {
+export function executeRouter(registry: ModeRegistry, toolRegistry: ToolRegistry) {
   const router = Router()
-  const compiler = new GraphCompiler()
+  const compiler = new GraphCompiler(toolRegistry)
 
   router.post('/execute', async (req, res) => {
     const { modeId, input } = req.body

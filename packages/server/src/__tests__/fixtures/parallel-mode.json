@@ -1,0 +1,44 @@
+{
+  "id": "parallel-analysis",
+  "name": "Parallel Analysis",
+  "description": "A mode with two agents running in parallel, then merging results",
+  "uiTemplate": "chat",
+  "graph": {
+    "nodes": [
+      { "id": "input_1", "type": "input", "data": { "label": "User Message" } },
+      {
+        "id": "agent_tone",
+        "type": "agent",
+        "data": {
+          "systemPrompt": "Analyze the tone and sentiment of the given text. Provide a brief analysis.",
+          "model": "openai/gpt-4o-mini"
+        }
+      },
+      {
+        "id": "agent_facts",
+        "type": "agent",
+        "data": {
+          "systemPrompt": "Extract and list the key factual claims in the given text.",
+          "model": "openai/gpt-4o-mini"
+        }
+      },
+      {
+        "id": "agent_merge",
+        "type": "agent",
+        "data": {
+          "systemPrompt": "You receive a tone analysis and a factual analysis. Synthesize both into a single comprehensive summary.",
+          "model": "openai/gpt-4o-mini"
+        }
+      },
+      { "id": "output_1", "type": "output", "data": { "format": "markdown" } }
+    ],
+    "edges": [
+      { "id": "e1", "source": "input_1", "target": "agent_tone" },
+      { "id": "e2", "source": "input_1", "target": "agent_facts" },
+      { "id": "e3", "source": "agent_tone", "target": "agent_merge" },
+      { "id": "e4", "source": "agent_facts", "target": "agent_merge" },
+      { "id": "e5", "source": "agent_merge", "target": "output_1" }
+    ]
+  },
+  "version": "1.0.0"
+}

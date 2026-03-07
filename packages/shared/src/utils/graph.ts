@@ -97,6 +97,16 @@ export function validateGraph(
     }
   }
 
+  // Check all tool nodes have a non-empty toolId
+  for (const node of nodes) {
+    if (node.type === 'tool') {
+      const data = node.data as { toolId?: string }
+      if (!data.toolId || data.toolId.trim() === '') {
+        errors.push(`Tool node "${node.id}" is missing a toolId`)
+      }
+    }
+  }
+
   // Check for orphan nodes (not connected to any edge)
   if (nodes.length > 1) {
     const connectedNodes = new Set<string>()
@@ -112,6 +122,63 @@ export function validateGraph(
   }
 
   return { valid: errors.length === 0, errors }
+}
+
+export type ExecutionLayer = NodeType[]
+
+/**
+ * Groups nodes into execution layers for parallel processing.
+ * Nodes within a layer have no dependencies on each other and can run
+ * concurrently. Layer N depends only on layers 0..N-1.
+ *
+ * Uses a modified Kahn's algorithm that processes one full BFS "wave"
+ * at a time instead of collapsing all zero-in-degree nodes into a flat list.
+ */
+export function buildExecutionLayers(
+  nodes: NodeType[],
+  edges: EdgeType[],
+): ExecutionLayer[] {
+  const nodeMap = new Map(nodes.map((n) => [n.id, n]))
+  const inDegree = new Map<string, number>()
+  const adjacency = new Map<string, string[]>()
+
+  for (const node of nodes) {
+    inDegree.set(node.id, 0)
+    adjacency.set(node.id, [])
+  }
+
+  for (const edge of edges) {
+    adjacency.get(edge.source)?.push(edge.target)
+    inDegree.set(edge.target, (inDegree.get(edge.target) ?? 0) + 1)
+  }
+
+  const layers: ExecutionLayer[] = []
+  let currentQueue: string[] = []
+
+  for (const [id, degree] of inDegree) {
+    if (degree === 0) currentQueue.push(id)
+  }
+
+  while (currentQueue.length > 0) {
+    const layer: NodeType[] = []
+    const nextQueue: string[] = []
+
+    for (const id of currentQueue) {
+      const node = nodeMap.get(id)
+      if (node) layer.push(node)
+
+      for (const neighbor of adjacency.get(id) ?? []) {
+        const newDegree = (inDegree.get(neighbor) ?? 1) - 1
+        inDegree.set(neighbor, newDegree)
+        if (newDegree === 0) nextQueue.push(neighbor)
+      }
+    }
+
+    if (layer.length > 0) layers.push(layer)
+    currentQueue = nextQueue
+  }
+
+  return layers
 }
 
 /**

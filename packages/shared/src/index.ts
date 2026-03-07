@@ -26,8 +26,9 @@ export type { ExecuteRequest, ExecuteStreamEvent } from './types/execution'
 // Utilities
 export {
   topologicalSort,
+  buildExecutionLayers,
   validateGraph,
   findInputNodes,
   findOutputNodes,
 } from './utils/graph'
-export type { GraphValidationResult } from './utils/graph'
+export type { GraphValidationResult, ExecutionLayer } from './utils/graph'
